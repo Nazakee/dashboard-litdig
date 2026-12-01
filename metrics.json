@@ -1,0 +1,103 @@
+{
+  "accuracy": 0.9708,
+  "accuracy_vs_aturan_tanpa_noise": 0.9958,
+  "n_train": 2800,
+  "n_test": 1200,
+  "report": {
+    "NORMAL": {
+      "precision": 0.9651972157772621,
+      "recall": 0.985781990521327,
+      "f1-score": 0.9753810082063306,
+      "support": 422.0
+    },
+    "PERHATIAN": {
+      "precision": 0.9679715302491103,
+      "recall": 0.9611307420494699,
+      "f1-score": 0.9645390070921985,
+      "support": 283.0
+    },
+    "BOROS_LAMPU": {
+      "precision": 1.0,
+      "recall": 0.9548387096774194,
+      "f1-score": 0.976897689768977,
+      "support": 155.0
+    },
+    "BOROS_AC": {
+      "precision": 0.9769230769230769,
+      "recall": 0.9694656488549618,
+      "f1-score": 0.9731800766283525,
+      "support": 131.0
+    },
+    "BOROS_KEDUANYA": {
+      "precision": 0.9619047619047619,
+      "recall": 0.9665071770334929,
+      "f1-score": 0.964200477326969,
+      "support": 209.0
+    },
+    "accuracy": 0.9708333333333333,
+    "macro avg": {
+      "precision": 0.9743993169708423,
+      "recall": 0.9675448536273341,
+      "f1-score": 0.9708396518045654,
+      "support": 1200.0
+    },
+    "weighted avg": {
+      "precision": 0.9710534886946011,
+      "recall": 0.9708333333333333,
+      "f1-score": 0.9708324634866714,
+      "support": 1200.0
+    }
+  },
+  "confusion": [
+    [
+      416,
+      3,
+      0,
+      0,
+      3
+    ],
+    [
+      7,
+      272,
+      0,
+      2,
+      2
+    ],
+    [
+      5,
+      0,
+      148,
+      0,
+      2
+    ],
+    [
+      0,
+      3,
+      0,
+      127,
+      1
+    ],
+    [
+      3,
+      3,
+      0,
+      1,
+      202
+    ]
+  ],
+  "kelas": [
+    "NORMAL",
+    "PERHATIAN",
+    "BOROS_LAMPU",
+    "BOROS_AC",
+    "BOROS_KEDUANYA"
+  ],
+  "fitur": [
+    "p_lampu",
+    "p_ac",
+    "lux",
+    "suhu",
+    "ada_orang",
+    "kosong_detik"
+  ]
+}
