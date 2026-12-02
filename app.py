@@ -454,15 +454,102 @@ with tab2:
 
 with tab3:
     with st.expander("1. Masalah nyata, penerima manfaat, dan mengapa penting"):
-        st.write("[ISI: pemborosan listrik rumah tangga/ruang kuliah, tagihan dan emisi]")
+        st.markdown("""
+**Masalah.** Di rumah, kos, ruang kuliah, dan kantor, lampu dan AC sering dibiarkan menyala padahal
+ruangan kosong. Penyebabnya biasanya lupa mematikan atau ruangan dipakai bergantian tanpa ada yang
+bertanggung jawab. AC termasuk perangkat dengan daya terbesar, jadi pemborosan ini langsung terasa di
+tagihan listrik. Lampu yang menyala terang saat ruangan sudah cukup cahaya juga ikut membuang daya.
+
+**Penerima manfaat.**
+- Pengelola gedung atau kampus dan penghuni rumah: tagihan listrik turun.
+- Penghuni ruangan: tidak perlu mengingat-ingat mematikan perangkat.
+- Lingkungan: konsumsi listrik yang lebih rendah berarti emisi dari pembangkit ikut berkurang.
+
+**Mengapa penting.** Penghematan yang mengandalkan kesadaran manusia sulit konsisten. Sistem ini
+memantau kondisi ruangan, memutuskan sendiri apakah perangkat sedang boros, lalu bertindak otomatis.
+Kalau ada orang, lampu dan AC tetap menyala. Kalau ruangan kosong, perangkat dimatikan.
+""")
     with st.expander("2. Fungsi IoT dan sensor, serta alasan pemilihannya"):
-        st.write("[ISI: PIR, LDR, DHT22, potensiometer sebagai pengganti sensor arus, relay, LED, buzzer, LCD]")
+        st.markdown("""
+IoT di sini berfungsi membaca kondisi ruangan dan beban listrik secara real-time, lalu mengirimkannya
+ke dashboard lewat MQTT. Seluruh rangkaian disimulasikan di **Wokwi** dengan **ESP32** sebagai otaknya
+(punya WiFi bawaan dan didukung penuh di Wokwi).
+
+| Komponen | Fungsi | Alasan dipilih |
+|---|---|---|
+| Sensor PIR | Mendeteksi ada atau tidaknya orang, sekaligus menghitung berapa lama ruangan kosong | Murah, hemat daya, tidak merekam gambar sehingga lebih aman untuk privasi |
+| Sensor cahaya (LDR) | Mengukur tingkat cahaya ruangan (lux dalam persen) | Untuk tahu apakah lampu masih perlu menyala |
+| DHT22 | Mengukur suhu dan kelembapan ruangan | Untuk menilai apakah pemakaian AC wajar |
+| Potensiometer | Mengganti sensor arus untuk mensimulasikan daya lampu dan AC | Wokwi tidak punya sensor arus, jadi nilai daya diatur manual |
+| Relay | Memutus atau menyambung lampu dan AC | Mewakili saklar nyata yang dikendalikan ESP32 |
+| LED, buzzer, LCD | Memberi tanda status: LED kuning untuk peringatan, LED merah dan buzzer saat boros, LCD untuk info singkat | Penghuni langsung tahu apa yang sedang terjadi |
+""")
     with st.expander("3. Cara kerja AI dalam mengolah data IoT"):
-        st.write("[ISI: 6 fitur masuk, Decision Tree 5 kelas, berjalan di ESP32 dan di dashboard]")
+        st.markdown(f"""
+**Data masuk (6 fitur):** daya lampu, daya AC, tingkat cahaya, suhu, ada atau tidaknya orang, dan lama
+ruangan kosong (detik).
+
+**Model:** Decision Tree (scikit-learn) yang mengklasifikasikan kondisi ke dalam 5 kelas:
+`NORMAL`, `PERHATIAN`, `BOROS_LAMPU`, `BOROS_AC`, dan `BOROS_KEDUANYA`.
+
+**Alur kerja:**
+1. Sensor di Wokwi dibaca oleh ESP32.
+2. Model dijalankan **di ESP32** untuk mengambil keputusan: tidak ada tindakan, peringatan (LED kuning),
+   atau relay diputus (LED merah dan buzzer).
+3. Data dan keputusan dikirim lewat MQTT ke dashboard ini.
+4. Dashboard menjalankan **model yang sama** pada data yang masuk, lalu membandingkan hasilnya dengan
+   keputusan ESP32 (lihat metrik "Kecocokan ESP32 vs dashboard" di tab Monitoring).
+
+Dengan begitu keputusan tetap berjalan di perangkat walaupun dashboard tidak aktif, sementara dashboard
+dipakai untuk memantau, memverifikasi, dan menghitung penghematan.
+""")
     with st.expander("4. Keterkaitan dengan SDGs dan targetnya"):
-        st.write("[ISI: SDG 7, 9, 13 beserta targetnya]")
+        st.markdown("""
+- **SDG 7 (Energi Bersih dan Terjangkau):** target 7.3, meningkatkan efisiensi energi. Sistem
+  mengurangi konsumsi listrik yang tidak perlu dari lampu dan AC.
+- **SDG 9 (Industri, Inovasi, dan Infrastruktur):** target 9.4, peningkatan efisiensi penggunaan
+  sumber daya lewat teknologi. Sistem ini menerapkan IoT dan AI pada infrastruktur gedung.
+- **SDG 13 (Penanganan Perubahan Iklim):** listrik yang terpakai lebih sedikit berarti emisi karbon dari
+  pembangkit ikut berkurang.
+""")
     with st.expander("5. Cara menguji kinerja, akurasi, keberhasilan, dan manfaat"):
-        st.write("[ISI: skenario uji Wokwi, kecocokan ESP32 vs dashboard, metrik di tab Evaluasi]")
+        st.markdown(f"""
+**Pengujian model.** Model diuji pada data uji terpisah ({metrics['n_train']} data latih dan
+{metrics['n_test']} data uji). Hasilnya: akurasi **{metrics['accuracy'] * 100:.1f}%** terhadap label
+ber-noise, dan kecocokan **{metrics['accuracy_vs_aturan_tanpa_noise'] * 100:.1f}%** terhadap aturan tanpa
+noise. Detail precision, recall, f1-score, dan confusion matrix ada di tab Evaluasi model.
+
+**Pengujian di simulasi Wokwi.** Skenario yang dicoba:
+- Ruangan ada orang dan beban wajar: status `NORMAL`, relay tetap ON.
+- Ruangan kosong dan lampu menyala: `BOROS_LAMPU`, relay lampu diputus.
+- Ruangan kosong dan AC menyala: `BOROS_AC`, relay AC diputus.
+- Keduanya boros: `BOROS_KEDUANYA`, relay lampu dan AC diputus.
+
+**Indikator keberhasilan di dashboard:**
+- **Kecocokan ESP32 vs dashboard**: makin dekat 100%, makin konsisten model di dua tempat.
+- **Estimasi energi dihemat (Wh)**: dihitung dari daya perangkat yang diputus relay dikalikan
+  lamanya diputus, selama sesi berjalan.
+""")
     with st.expander("6. Keterbatasan, risiko privasi/keamanan, dan pengembangan"):
-        st.write("[ISI: data sintetis, sensor arus simulasi, broker MQTT publik tanpa autentikasi, rencana lanjut]")
-    st.caption("Pengembang: [ISI nama, NIM, kelas] · Dosen: [ISI] · Hak cipta © 2026")
+        st.markdown("""
+**Keterbatasan:**
+- Model dilatih dengan **data sintetis** yang labelnya dibuat dari aturan pakar. Akurasi tinggi berarti
+  model meniru aturan dengan baik, bukan jaminan akurasi di dunia nyata.
+- Sensor arus diganti potensiometer, jadi daya adalah nilai simulasi, bukan hasil ukur listrik asli.
+- PIR hanya mendeteksi gerakan, sehingga orang yang diam lama bisa dianggap tidak ada.
+- Masih berupa simulasi di Wokwi, belum diuji dengan gangguan sensor atau jaringan sungguhan.
+
+**Risiko privasi dan keamanan:**
+- Data kehadiran bisa menunjukkan pola aktivitas penghuni, jadi sebaiknya disimpan seminimal mungkin
+  dan tidak dikaitkan dengan identitas seseorang.
+- PIR tidak merekam gambar atau suara, sehingga lebih aman dari sisi privasi dibanding kamera.
+- Saat ini memakai **broker MQTT publik tanpa autentikasi**. Siapa pun yang tahu topiknya bisa membaca
+  atau mengirim data palsu. Untuk penggunaan nyata perlu broker pribadi dengan username/password dan TLS.
+
+**Pengembangan:**
+- Memakai sensor arus atau daya asli (misalnya PZEM) dan melatih ulang model dengan data nyata.
+- Menambah sensor lain (misalnya CO2) agar deteksi kehadiran lebih akurat.
+- Menerapkan pada perangkat ESP32 fisik dan memperluas ke banyak ruangan.
+- Mengamankan komunikasi MQTT dengan autentikasi dan enkripsi.
+""")
+    st.caption("Kelompok 12 · Literasi Digital 189 · Hak cipta © 2026")
