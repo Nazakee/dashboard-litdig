@@ -552,4 +552,16 @@ noise. Detail precision, recall, f1-score, dan confusion matrix ada di tab Evalu
 - Menerapkan pada perangkat ESP32 fisik dan memperluas ke banyak ruangan.
 - Mengamankan komunikasi MQTT dengan autentikasi dan enkripsi.
 """)
+   with st.expander("7. Identitas kelompok"):
+        st.markdown("""
+**Nama kelompok:** 12
+
+| No | Nama | NIM |
+|---|---|---|
+| 1 | Malik Adhyaksa Santoso  | 24051214075 |
+| 2 | Eno Tri Febriani | 24051214087 |
+| 3 | Ahza Dwi Raharjo | 24051214090 |
+| 4 | Diazt Renata | 24051214105 |
+| 5 | Narendra Rio Novendi | 24051214160 |
+""")
     st.caption("Kelompok 12 · Literasi Digital 189 · Hak cipta © 2026")
